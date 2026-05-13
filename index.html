@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор выгоды от мобильного приложения</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080C18;
+      --bg-2: #0A0F1E;
+      --surface: #0D1424;
+      --surface-2: #111827;
+      --surface-3: #141D30;
+      --primary: #4F6EF7;
+      --primary-2: #5B6AF0;
+      --success: #2AFFA0;
+      --danger: #FF5E70;
+      --text: #F0F4FF;
+      --muted: #6B7A99;
+      --muted-2: #93A4C7;
+      --line: rgba(255,255,255,0.06);
+      --line-strong: rgba(79,110,247,0.4);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-blue: 0 0 60px rgba(79, 110, 247, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% -10%, rgba(79, 110, 247, 0.18), transparent 35%),
+        radial-gradient(circle at 85% 10%, rgba(42, 255, 160, 0.07), transparent 28%),
+        linear-gradient(180deg, var(--bg-2), var(--bg));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent 80%);
+      z-index: -1;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(1100px, calc(100% - 96px));
+      margin: 0 auto;
+      padding: 56px 0 72px;
+    }
+
+    .section { margin-top: 80px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 40px;
+      align-items: end;
+      min-height: 280px;
+      animation: fadeIn 700ms var(--ease) both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      color: var(--muted-2);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 18px rgba(42,255,160,0.7);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(44px, 5vw, 56px);
+      line-height: 0.96;
+      letter-spacing: -0.055em;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 24px 0 0;
+      max-width: 630px;
+      color: var(--muted-2);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 18px 16px;
+      border: 1px solid var(--line);
+      background: rgba(13, 20, 36, 0.68);
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+      margin-bottom: 5px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(17,24,39,0.86), rgba(13,20,36,0.86));
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: 0 24px 90px rgba(0,0,0,0.28);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 32px);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 700px;
+      line-height: 1.5;
+    }
+
+    .business-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 22px;
+    }
+
+    .field-card,
+    .niche-card {
+      position: relative;
+      border: 1px solid var(--line);
+      background: rgba(8, 12, 24, 0.42);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      transition: border-color 200ms var(--ease), transform 200ms var(--ease), background-color 200ms var(--ease), box-shadow 200ms var(--ease);
+    }
+
+    .field-card:focus-within,
+    .niche-card:focus-within {
+      border-color: rgba(79,110,247,0.55);
+      box-shadow: 0 0 0 2px rgba(79, 110, 247, 0.5), 0 18px 44px rgba(0,0,0,0.16);
+      background: rgba(20, 29, 48, 0.66);
+    }
+
+    .niche-card { grid-column: 1 / -1; padding: 20px; }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    label,
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hint {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: help;
+    }
+
+    .hint::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: 0;
+      top: 28px;
+      width: 260px;
+      padding: 12px 13px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      background: #151D2E;
+      color: var(--muted-2);
+      font-size: 13px;
+      line-height: 1.35;
+      text-transform: none;
+      letter-spacing: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: 180ms var(--ease);
+      z-index: 20;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.34);
+    }
+
+    .hint:hover::after { opacity: 1; transform: translateY(0); }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input,
+    .search-input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    input::placeholder { color: rgba(107,122,153,0.55); }
+
+    .unit {
+      color: var(--muted);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .range {
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      margin-top: 17px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary) var(--range-progress, 23%), rgba(255,255,255,0.08) var(--range-progress, 23%));
+      outline: none;
+    }
+
+    .range::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 4px solid var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(79,110,247,0.6);
+    }
+
+    .range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 4px solid var(--primary);
+      cursor: pointer;
+    }
+
+    .niche-shell {
+      position: relative;
+    }
+
+    .niche-select {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: text;
+    }
+
+    .niche-select::after {
+      content: "⌄";
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1;
+      transform: translateY(-2px);
+    }
+
+    .niche-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 12px);
+      max-height: 320px;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 18px;
+      background: #101828;
+      box-shadow: 0 22px 70px rgba(0,0,0,0.42);
+      z-index: 50;
+      padding: 8px;
+      display: none;
+    }
+
+    .niche-dropdown.open { display: block; animation: dropdownIn 180ms var(--ease) both; }
+
+    .niche-option {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      padding: 13px 14px;
+      border: 0;
+      color: var(--text);
+      background: transparent;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: 150ms var(--ease);
+      font: inherit;
+    }
+
+    .niche-option:hover,
+    .niche-option.active {
+      background: rgba(79,110,247,0.13);
+    }
+
+    .niche-option small { color: var(--muted); }
+
+    .microcopy {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chips-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .selected-count {
+      color: var(--muted-2);
+      font-size: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      transition: transform 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .selected-count.bump { transform: scale(1.04); border-color: rgba(79,110,247,0.35); }
+
+    .text-button {
+      border: 0;
+      background: transparent;
+      color: var(--muted-2);
+      padding: 6px 0;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 150ms var(--ease);
+    }
+
+    .text-button:hover { color: var(--text); }
+
+    .chip-groups { display: grid; gap: 20px; }
+
+    .chip-group {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 18px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: rgba(8, 12, 24, 0.38);
+      border-radius: var(--radius-lg);
+    }
+
+    .chip-category {
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      border: 1px solid rgba(255,255,255,0.08);
+      background: transparent;
+      color: var(--muted-2);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .chip:hover { border-color: rgba(79,110,247,0.35); color: var(--text); transform: translateY(-1px); }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 8px 26px rgba(79,110,247,0.22);
+    }
+
+    .tariff-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .tariff-card {
+      position: relative;
+      min-height: 190px;
+      border: 1px solid var(--line);
+      background: rgba(13,20,36,0.68);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), background-color 200ms var(--ease);
+    }
+
+    .tariff-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--line-strong);
+      background: rgba(17,24,39,0.86);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.22);
+    }
+
+    .tariff-card.selected {
+      border: 2px solid var(--primary);
+      padding: 19px;
+      box-shadow: 0 0 34px rgba(79,110,247,0.14);
+    }
+
+    .checkmark {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .tariff-card.selected .checkmark { display: flex; }
+
+    .best-badge,
+    .discount-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: #05120D;
+      background: var(--success);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .discount-badge { margin-bottom: 0; margin-top: 14px; }
+
+    .tariff-period {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      margin: 2px 0 18px;
+    }
+
+    .tariff-price {
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .tariff-total {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .results {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+    }
+
+    .results.visible { opacity: 1; transform: translateY(0); }
+
+    .result-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(79,110,247,0.22);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(79,110,247,0.19), transparent 34%),
+        linear-gradient(180deg, rgba(17,24,39,0.94), rgba(8,12,24,0.94));
+      border-radius: 34px;
+      padding: 34px;
+      box-shadow: var(--shadow-blue), 0 28px 90px rgba(0,0,0,0.36);
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.025), transparent);
+      transform: translateX(-100%);
+      animation: sheen 5s var(--ease) infinite;
+      pointer-events: none;
+    }
+
+    .main-result {
+      text-align: center;
+      padding: 22px 0 30px;
+    }
+
+    .main-result .label {
+      margin-bottom: 14px;
+      color: var(--muted-2);
+    }
+
+    .mega-number {
+      display: inline-block;
+      color: var(--success);
+      font-size: clamp(48px, 7vw, 72px);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      text-shadow: 0 0 34px rgba(42,255,160,0.12);
+      transition: color 200ms var(--ease);
+    }
+
+    .mega-number.negative,
+    .metric-value.negative { color: var(--danger); text-shadow: none; }
+
+    .pulse { animation: pulseNumber 300ms var(--ease); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.035);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .metric-value {
+      color: var(--text);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+    }
+
+    .metric-value.success { color: var(--success); }
+
+    .payback {
+      margin-top: 24px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      background: rgba(8,12,24,0.42);
+      border-radius: var(--radius-lg);
+    }
+
+    .payback-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      color: var(--muted-2);
+      font-size: 14px;
+    }
+
+    .payback-top strong { color: var(--text); font-size: 16px; }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 600ms var(--ease);
+      box-shadow: 0 0 22px rgba(42,255,160,0.18);
+    }
+
+    .negative-hint {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,94,112,0.24);
+      background: rgba(255,94,112,0.08);
+      color: #FFB9C1;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .negative-hint.show { display: block; }
+
+    details.formula {
+      margin-top: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.03);
+      overflow: hidden;
+    }
+
+    details.formula summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      color: var(--muted-2);
+      font-weight: 600;
+    }
+
+    details.formula summary::-webkit-details-marker { display: none; }
+
+    .formula-body {
+      padding: 0 20px 20px;
+      color: var(--muted-2);
+      line-height: 1.7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), background-color 200ms var(--ease);
+      box-shadow: 0 16px 42px rgba(79,110,247,0.26);
+    }
+
+    .cta:hover {
+      transform: translateY(-2px);
+      background: var(--primary-2);
+      box-shadow: 0 20px 58px rgba(79,110,247,0.34), 0 0 36px rgba(79,110,247,0.16);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .flow-step {
+      position: relative;
+      min-height: 240px;
+      border: 1px solid var(--line);
+      background: rgba(13,20,36,0.7);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(240,244,255,0.38);
+      font-size: 22px;
+      z-index: 3;
+    }
+
+    .flow-icon {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(79,110,247,0.28);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      color: var(--primary);
+      background: rgba(79,110,247,0.08);
+    }
+
+    .flow-icon svg { width: 22px; height: 22px; stroke-width: 1.8; }
+
+    .flow-step h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .flow-step p {
+      margin: 0;
+      color: var(--muted-2);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .formula-strip {
+      margin-top: 22px;
+      border: 1px solid rgba(79,110,247,0.18);
+      background: rgba(79,110,247,0.07);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(16px, 2.2vw, 24px);
+      color: var(--text);
+      text-align: center;
+      letter-spacing: -0.04em;
+    }
+
+    .disclaimers {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .disclaimer {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .info-dot {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.11);
+      color: var(--muted-2);
+      font-size: 11px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes dropdownIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseNumber {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes sheen {
+      0%, 65% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    @media (max-width: 1099px) {
+      .page { width: min(100% - 48px, 960px); padding-top: 44px; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .stats { max-width: 600px; }
+      .tariff-grid { grid-template-columns: repeat(2, 1fr); }
+      .flow { grid-template-columns: repeat(2, 1fr); }
+      .flow-step:not(:last-child)::after { display: none; }
+    }
+
+    @media (max-width: 767px) {
+      .page { width: min(100% - 32px, 620px); padding: 32px 0 48px; }
+      .section { margin-top: 54px; }
+      .hero { gap: 28px; }
+      h1 { font-size: 42px; }
+      .subtitle { font-size: 16px; }
+      .stats,
+      .business-grid,
+      .metrics,
+      .flow { grid-template-columns: 1fr; }
+      .panel,
+      .result-card { padding: 20px; border-radius: 24px; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .chip-group { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
+      .tariff-grid { display: flex; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; }
+      .tariff-card { min-width: 245px; scroll-snap-align: start; }
+      .mega-number { font-size: 46px; }
+      .payback-top { flex-direction: column; align-items: flex-start; }
+      .formula-body { font-size: 12px; overflow-x: auto; }
+      .niche-dropdown { max-height: 260px; }
+      .hint::after { right: -14px; width: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">инструмент для живой продажи</div>
+        <h1>Калькулятор выгоды</h1>
+        <p class="subtitle">Узнайте, сколько дополнительного дохода принесёт вашему бизнесу мобильное приложение за год</p>
+      </div>
+      <div class="stats" aria-label="Показатели калькулятора">
+        <div class="stat"><strong>73</strong><span>ниши бизнеса</span></div>
+        <div class="stat"><strong>35+</strong><span>инфоповодов</span></div>
+        <div class="stat"><strong>2 мин</strong><span>на расчёт</span></div>
+      </div>
+    </header>
+
+    <section class="section panel" aria-labelledby="business-title">
+      <div class="section-head">
+        <div>
+          <h2 id="business-title">Ваш бизнес</h2>
+          <p class="section-desc">Выберите нишу или введите данные вручную. Менеджер видит результат сразу — без кнопок и ожидания.</p>
+        </div>
+      </div>
+
+      <div class="business-grid">
+        <div class="niche-card">
+          <div class="label-row">
+            <label for="nicheSearch">Ниша</label>
+          </div>
+          <div class="niche-shell" id="nicheShell">
+            <div class="niche-select">
+              <input id="nicheSearch" class="search-input" type="text" placeholder="Выберите вашу нишу..." autocomplete="off" />
+            </div>
+            <div class="niche-dropdown" id="nicheDropdown" role="listbox"></div>
+          </div>
+          <p class="microcopy">Данные подтянутся автоматически — вы сможете их изменить</p>
+        </div>
+
+        <div class="field-card">
+          <div class="label-row">
+            <label for="clientBase">База клиентов</label>
+            <span class="hint" data-tip="Количество клиентов, которым можно отправить push-уведомление, акцию или персональное предложение.">?</span>
+          </div>
+          <div class="input-wrap"><input id="clientBase" inputmode="numeric" placeholder="2 400" /><span class="unit">чел.</span></div>
+        </div>
+
+        <div class="field-card">
+          <div class="label-row">
+            <label for="avgCheck">Средний чек</label>
+            <span class="hint" data-tip="Средняя сумма одной покупки, записи или заказа клиента в вашем бизнесе.">?</span>
+          </div>
+          <div class="input-wrap"><input id="avgCheck" inputmode="numeric" placeholder="2 500" /><span class="unit">₽</span></div>
+        </div>
+
+        <div class="field-card">
+          <div class="label-row">
+            <label for="conversion">Конверсия из рассылки</label>
+            <span class="hint" data-tip="Доля клиентов, которые после уведомления совершают покупку, запись или повторный визит.">?</span>
+          </div>
+          <div class="input-wrap"><input id="conversion" inputmode="decimal" placeholder="3.5" /><span class="unit">%</span></div>
+          <input id="conversionRange" class="range" type="range" min="0.5" max="15" step="0.1" value="3.5" />
+        </div>
+
+        <div class="field-card">
+          <div class="label-row">
+            <label for="extraDiscount">Дополнительная скидка</label>
+            <span class="hint" data-tip="Персональная скидка на стоимость подключения. Не влияет на расчёт дохода, только на ROI и чистую выгоду.">?</span>
+          </div>
+          <div class="input-wrap"><input id="extraDiscount" inputmode="numeric" placeholder="0" /><span class="unit">%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section panel" aria-labelledby="chips-title">
+      <div class="section-head">
+        <div>
+          <h2 id="chips-title">Какие инфоповоды вы будете использовать?</h2>
+          <p class="section-desc">Каждый инфоповод = одна рассылка по всей базе. Выберите те, что подходят вашему бизнесу</p>
+        </div>
+        <div class="chips-toolbar">
+          <span id="selectedCount" class="selected-count">Выбрано: 0 инфоповодов</span>
+          <button class="text-button" type="button" id="selectAll">Выбрать все</button>
+          <button class="text-button" type="button" id="resetChips">Сбросить</button>
+        </div>
+      </div>
+      <div class="chip-groups" id="chipGroups"></div>
+    </section>
+
+    <section class="section panel" aria-labelledby="tariff-title">
+      <div class="section-head">
+        <div>
+          <h2 id="tariff-title">Выберите период подключения</h2>
+          <p class="section-desc">По умолчанию выбран годовой период — он даёт максимальную экономию и самый честный расчёт годовой выгоды.</p>
+        </div>
+      </div>
+      <div class="tariff-grid" id="tariffGrid"></div>
+    </section>
+
+    <section class="section results" id="resultsSection" aria-labelledby="result-title">
+      <div class="result-card">
+        <div class="main-result">
+          <div class="label" id="result-title">Дополнительный доход за год</div>
+          <div id="yearRevenue" class="mega-number">0 ₽</div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Стоимость приложения</div>
+            <div id="appCost" class="metric-value">0 ₽</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Чистая выгода</div>
+            <div id="netProfit" class="metric-value success">0 ₽</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">ROI</div>
+            <div id="roi" class="metric-value success">0%</div>
+          </div>
+        </div>
+
+        <div class="payback">
+          <div class="payback-top">
+            <strong>Срок окупаемости: <span id="paybackText">—</span></strong>
+            <span id="paybackCaption">0 из 12 месяцев</span>
+          </div>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+
+        <div id="negativeHint" class="negative-hint">Увеличьте базу клиентов или количество инфоповодов</div>
+
+        <details class="formula">
+          <summary>Показать расчёт ↓</summary>
+          <div id="formulaBody" class="formula-body"></div>
+        </details>
+
+        <div class="cta-row">
+          <a class="cta" href="https://panel.inflowbusiness.ru/login" target="_blank" rel="noopener">Оформить подключение →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section panel" aria-labelledby="how-title">
+      <div class="section-head">
+        <div>
+          <h2 id="how-title">Как работает этот расчёт?</h2>
+          <p class="section-desc">Простая модель, которую легко объяснить клиенту прямо на встрече.</p>
+        </div>
+      </div>
+
+      <div class="flow">
+        <article class="flow-step">
+          <div class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Ваши клиенты</h3>
+          <p>Мы берём количество активных клиентов в вашей базе — тех, кому вы можете отправить уведомление через приложение.</p>
+        </article>
+        <article class="flow-step">
+          <div class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11v2a2 2 0 0 0 2 2h3l5 4V5L8 9H5a2 2 0 0 0-2 2Z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19 6a9 9 0 0 1 0 12"/></svg></div>
+          <h3>Поводы написать</h3>
+          <p>Каждый выбранный инфоповод — это одна рассылка по всей базе. День рождения, акция, новинка — любой повод = деньги.</p>
+        </article>
+        <article class="flow-step">
+          <div class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z"/><path d="M7 7h10"/></svg></div>
+          <h3>Конверсия в покупку</h3>
+          <p>Средний процент клиентов, которые после получения уведомления совершают покупку или запись. По нише вашего бизнеса — это <span id="howConversion">3.5%</span>.</p>
+        </article>
+        <article class="flow-step">
+          <div class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 4h8a4 4 0 0 1 0 8H6V4Z"/><path d="M6 12h8"/><path d="M6 20V4"/><path d="M6 16h9"/></svg></div>
+          <h3>Доход с клиента</h3>
+          <p>Умножаем количество конвертировавшихся клиентов на ваш средний чек. Это и есть дополнительный доход от каждой рассылки.</p>
+        </article>
+      </div>
+
+      <div class="formula-strip">ДОХОД = База × Инфоповоды × Конверсия × Средний чек</div>
+
+      <div class="disclaimers">
+        <div class="disclaimer"><span class="info-dot">i</span><span>Расчёт показывает потенциальный доход при условии регулярных рассылок и качественной базы клиентов</span></div>
+        <div class="disclaimer"><span class="info-dot">i</span><span>Реальный результат зависит от вашей ниши, сезонности и качества предложений</span></div>
+        <div class="disclaimer"><span class="info-dot">i</span><span>Данные по нишам основаны на средних показателях российского малого и среднего бизнеса</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const NICHES = {
+      "Ресторан": { avgCheck: 2600, conversion: 2.2, clientBase: 2400, visitFreq: 9 },
+      "Кафе/бистро": { avgCheck: 800, conversion: 3.5, clientBase: 3500, visitFreq: 9 },
+      "Кофейня": { avgCheck: 450, conversion: 4.1, clientBase: 7000, visitFreq: 9 },
+      "Бар/паб": { avgCheck: 1700, conversion: 3.0, clientBase: 2500, visitFreq: 9 },
+      "Пиццерия": { avgCheck: 900, conversion: 3.5, clientBase: 3600, visitFreq: 9 },
+      "Суши-ресторан": { avgCheck: 2100, conversion: 4.0, clientBase: 3000, visitFreq: 9 },
+      "Фастфуд": { avgCheck: 550, conversion: 3.0, clientBase: 8000, visitFreq: 9 },
+      "Столовая/бизнес-ланч": { avgCheck: 650, conversion: 4.5, clientBase: 2200, visitFreq: 9 },
+      "Кондитерская/пекарня": { avgCheck: 420, conversion: 3.6, clientBase: 4200, visitFreq: 9 },
+      "Доставка еды": { avgCheck: 1500, conversion: 5.0, clientBase: 3500, visitFreq: 9 },
+      "Салон красоты": { avgCheck: 2500, conversion: 4.8, clientBase: 900, visitFreq: 9 },
+      "Барбершоп": { avgCheck: 1600, conversion: 5.0, clientBase: 800, visitFreq: 9 },
+      "Nail-студия": { avgCheck: 2100, conversion: 5.8, clientBase: 750, visitFreq: 9 },
+      "Студия бровей и ресниц": { avgCheck: 1800, conversion: 6.2, clientBase: 600, visitFreq: 9 },
+      "Солярий": { avgCheck: 650, conversion: 5.5, clientBase: 700, visitFreq: 9 },
+      "Косметология": { avgCheck: 4000, conversion: 5.0, clientBase: 550, visitFreq: 9 },
+      "Тату-студия": { avgCheck: 10000, conversion: 1.5, clientBase: 250, visitFreq: 9 },
+      "Спа-салон": { avgCheck: 5500, conversion: 3.5, clientBase: 400, visitFreq: 9 },
+      "Массажный кабинет": { avgCheck: 2800, conversion: 5.0, clientBase: 450, visitFreq: 9 },
+      "Перманентный макияж": { avgCheck: 10000, conversion: 1.8, clientBase: 200, visitFreq: 9 },
+      "Фитнес-клуб": { avgCheck: 4500, conversion: 2.8, clientBase: 650, visitFreq: 9 },
+      "Йога-студия": { avgCheck: 3800, conversion: 3.5, clientBase: 300, visitFreq: 9 },
+      "Студия танцев": { avgCheck: 3500, conversion: 4.0, clientBase: 320, visitFreq: 9 },
+      "Бокс/единоборства": { avgCheck: 4500, conversion: 3.5, clientBase: 280, visitFreq: 9 },
+      "Бассейн": { avgCheck: 4000, conversion: 3.5, clientBase: 420, visitFreq: 9 },
+      "Кроссфит-зал": { avgCheck: 5000, conversion: 3.7, clientBase: 260, visitFreq: 9 },
+      "Пилатес-студия": { avgCheck: 6500, conversion: 4.2, clientBase: 220, visitFreq: 9 },
+      "Детская спортивная секция": { avgCheck: 3500, conversion: 5.0, clientBase: 300, visitFreq: 9 },
+      "Велнес-центр": { avgCheck: 7500, conversion: 2.8, clientBase: 280, visitFreq: 9 },
+      "Нутрициология": { avgCheck: 3500, conversion: 3.8, clientBase: 220, visitFreq: 9 },
+      "Стоматология": { avgCheck: 7000, conversion: 4.0, clientBase: 1300, visitFreq: 9 },
+      "Частная клиника": { avgCheck: 3500, conversion: 3.5, clientBase: 1800, visitFreq: 9 },
+      "Ветеринарная клиника": { avgCheck: 3500, conversion: 4.0, clientBase: 1500, visitFreq: 9 },
+      "Оптика": { avgCheck: 6500, conversion: 1.8, clientBase: 1200, visitFreq: 9 },
+      "Психология/психотерапия": { avgCheck: 3500, conversion: 2.8, clientBase: 220, visitFreq: 9 },
+      "Медицинский массаж": { avgCheck: 2500, conversion: 5.0, clientBase: 300, visitFreq: 9 },
+      "Мануальная терапия": { avgCheck: 3500, conversion: 4.2, clientBase: 250, visitFreq: 9 },
+      "Косметологическая клиника": { avgCheck: 7000, conversion: 3.5, clientBase: 450, visitFreq: 9 },
+      "Автошкола": { avgCheck: 15000, conversion: 2.5, clientBase: 180, visitFreq: 9 },
+      "Детский развивающий центр": { avgCheck: 4500, conversion: 5.0, clientBase: 300, visitFreq: 9 },
+      "Языковая школа": { avgCheck: 1800, conversion: 4.5, clientBase: 300, visitFreq: 9 },
+      "Онлайн-школа/курсы": { avgCheck: 18000, conversion: 1.8, clientBase: 800, visitFreq: 9 },
+      "Репетиторский центр": { avgCheck: 2000, conversion: 3.5, clientBase: 220, visitFreq: 9 },
+      "Школа рисования": { avgCheck: 4000, conversion: 4.0, clientBase: 220, visitFreq: 9 },
+      "Музыкальная школа": { avgCheck: 5000, conversion: 4.0, clientBase: 220, visitFreq: 9 },
+      "Бизнес-коучинг": { avgCheck: 25000, conversion: 1.8, clientBase: 100, visitFreq: 9 },
+      "Школа программирования": { avgCheck: 9000, conversion: 3.0, clientBase: 280, visitFreq: 9 },
+      "Логопедия": { avgCheck: 2200, conversion: 4.2, clientBase: 140, visitFreq: 9 },
+      "Цветочный магазин": { avgCheck: 4000, conversion: 3.6, clientBase: 1800, visitFreq: 9 },
+      "Зоомагазин": { avgCheck: 1300, conversion: 4.0, clientBase: 2200, visitFreq: 9 },
+      "Аптека": { avgCheck: 780, conversion: 2.5, clientBase: 5000, visitFreq: 9 },
+      "Магазин спортивного питания": { avgCheck: 1100, conversion: 3.5, clientBase: 1500, visitFreq: 9 },
+      "Ювелирный магазин": { avgCheck: 12000, conversion: 1.5, clientBase: 800, visitFreq: 9 },
+      "Бутик одежды": { avgCheck: 5500, conversion: 2.5, clientBase: 1400, visitFreq: 9 },
+      "Детские товары": { avgCheck: 2800, conversion: 3.2, clientBase: 2000, visitFreq: 9 },
+      "Мебельный салон": { avgCheck: 35000, conversion: 1.0, clientBase: 450, visitFreq: 9 },
+      "Автосервис/СТО": { avgCheck: 11000, conversion: 3.5, clientBase: 1300, visitFreq: 9 },
+      "Автомойка": { avgCheck: 1400, conversion: 4.0, clientBase: 2000, visitFreq: 9 },
+      "Шиномонтаж": { avgCheck: 5000, conversion: 7.0, clientBase: 2800, visitFreq: 9 },
+      "Детейлинг": { avgCheck: 15000, conversion: 1.8, clientBase: 300, visitFreq: 9 },
+      "Квест-комната": { avgCheck: 5500, conversion: 2.5, clientBase: 900, visitFreq: 9 },
+      "Батутный центр": { avgCheck: 1300, conversion: 4.0, clientBase: 1400, visitFreq: 9 },
+      "Боулинг": { avgCheck: 1800, conversion: 3.2, clientBase: 1600, visitFreq: 9 },
+      "Детский игровой центр": { avgCheck: 1400, conversion: 5.0, clientBase: 1700, visitFreq: 9 },
+      "Фотостудия": { avgCheck: 4000, conversion: 2.5, clientBase: 400, visitFreq: 9 },
+      "Антикафе": { avgCheck: 650, conversion: 3.5, clientBase: 1100, visitFreq: 9 },
+      "Отель/мини-гостиница": { avgCheck: 6000, conversion: 2.5, clientBase: 900, visitFreq: 9 },
+      "Туристическое агентство": { avgCheck: 120000, conversion: 1.6, clientBase: 350, visitFreq: 9 },
+      "Глэмпинг": { avgCheck: 9000, conversion: 1.8, clientBase: 450, visitFreq: 9 },
+      "Юридические услуги": { avgCheck: 15000, conversion: 1.8, clientBase: 300, visitFreq: 9 },
+      "Клининг": { avgCheck: 3500, conversion: 3.2, clientBase: 600, visitFreq: 9 },
+      "Строительство и ремонт": { avgCheck: 85000, conversion: 0.7, clientBase: 120, visitFreq: 9 },
+      "Фотограф/видеограф": { avgCheck: 12000, conversion: 1.8, clientBase: 180, visitFreq: 9 },
+      "Ивент-агентство": { avgCheck: 180000, conversion: 0.9, clientBase: 80, visitFreq: 9 }
+    };
+
+    const INFO_GROUPS = {
+      "Акции и скидки": ["Скидка дня / недели", "Сезонная распродажа", "Скидка на день рождения", "Акция «приведи друга»", "Флеш-распродажа (24ч)"],
+      "Новинки": ["Новый продукт / услуга", "Обновление прайса", "Новый мастер / специалист", "Новое оборудование"],
+      "Возвращение клиентов": ["«Мы скучаем» (30/60/90 дней)", "Напоминание о записи", "Истекает абонемент", "Остаток баллов"],
+      "Праздники и события": ["Новый год", "8 марта / 23 февраля", "День защиты детей", "Чёрная пятница", "День рождения заведения", "Профессиональный праздник ниши"],
+      "Программа лояльности": ["Начисление бонусов", "Новый уровень лояльности", "Кешбэк-акция", "Подарок за N визитов"],
+      "Контент и вовлечение": ["Полезный совет", "Анонс мероприятия", "Опрос / голосование", "За кулисами (backstage)"],
+      "Сезонные": ["Погодный инфоповод", "Начало сезона", "Локальное событие", "Спортивное событие"]
+    };
+
+    const TARIFFS = [
+      { months: 1, period: "1 месяц", monthly: 9900, total: 9900, discount: null, best: false },
+      { months: 3, period: "3 месяца", monthly: 9400, total: 28200, discount: "-5%", best: false },
+      { months: 6, period: "6 месяцев", monthly: 8900, total: 53400, discount: "-10%", best: false },
+      { months: 12, period: "12 месяцев", monthly: 7900, total: 95000, discount: "-20%", best: true }
+    ];
+
+    const els = {
+      nicheSearch: document.getElementById("nicheSearch"),
+      nicheDropdown: document.getElementById("nicheDropdown"),
+      nicheShell: document.getElementById("nicheShell"),
+      clientBase: document.getElementById("clientBase"),
+      avgCheck: document.getElementById("avgCheck"),
+      conversion: document.getElementById("conversion"),
+      conversionRange: document.getElementById("conversionRange"),
+      extraDiscount: document.getElementById("extraDiscount"),
+      chipGroups: document.getElementById("chipGroups"),
+      selectedCount: document.getElementById("selectedCount"),
+      selectAll: document.getElementById("selectAll"),
+      resetChips: document.getElementById("resetChips"),
+      tariffGrid: document.getElementById("tariffGrid"),
+      resultsSection: document.getElementById("resultsSection"),
+      yearRevenue: document.getElementById("yearRevenue"),
+      appCost: document.getElementById("appCost"),
+      netProfit: document.getElementById("netProfit"),
+      roi: document.getElementById("roi"),
+      paybackText: document.getElementById("paybackText"),
+      paybackCaption: document.getElementById("paybackCaption"),
+      progressFill: document.getElementById("progressFill"),
+      formulaBody: document.getElementById("formulaBody"),
+      negativeHint: document.getElementById("negativeHint"),
+      howConversion: document.getElementById("howConversion")
+    };
+
+    const state = {
+      selectedChips: new Set(),
+      selectedTariff: TARIFFS[3],
+      manual: { clientBase: false, avgCheck: false, conversion: false },
+      previous: { yearRevenue: 0, appCost: 0, netProfit: 0, roi: 0 }
+    };
+
+    const formatNumber = (num, decimals = 0) => {
+      const safe = Number.isFinite(num) ? num : 0;
+      return new Intl.NumberFormat("ru-RU", {
+        maximumFractionDigits: decimals,
+        minimumFractionDigits: decimals
+      }).format(safe).replace(/,/g, ".");
+    };
+
+    const money = (num) => `${formatNumber(Math.round(num))} ₽`;
+    const percent = (num) => `${formatNumber(Math.round(num))}%`;
+    const parseNumeric = (value) => {
+      const cleaned = String(value ?? "").replace(/\s/g, "").replace(",", ".").replace(/[^\d.]/g, "");
+      return Number(cleaned) || 0;
+    };
+
+    function easeOutExpo(t) {
+      return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    }
+
+    function animateCounter(el, from, to, formatter, duration = 800) {
+      const start = performance.now();
+      const delta = to - from;
+      cancelAnimationFrame(el._raf);
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = easeOutExpo(progress);
+        el.textContent = formatter(from + delta * eased);
+        if (progress < 1) el._raf = requestAnimationFrame(tick);
+        else el.textContent = formatter(to);
+      };
+      el._raf = requestAnimationFrame(tick);
+    }
+
+    function pulse(el) {
+      el.classList.remove("pulse");
+      void el.offsetWidth;
+      el.classList.add("pulse");
+    }
+
+    function formatInput(el, allowDecimal = false) {
+      const before = el.value;
+      const value = parseNumeric(before);
+      if (before === "") return;
+      if (allowDecimal) {
+        const raw = String(before).replace(/[^\d.,]/g, "").replace(",", ".");
+        const parts = raw.split(".");
+        const intPart = formatNumber(Number(parts[0] || 0));
+        el.value = parts.length > 1 ? `${intPart}.${parts[1].slice(0, 1)}` : intPart;
+      } else {
+        el.value = formatNumber(Math.round(value));
+      }
+    }
+
+    function setInputValue(el, value, allowDecimal = false) {
+      el.value = allowDecimal ? String(value).replace(".", ".") : formatNumber(value);
+    }
+
+    function typeValue(el, value, allowDecimal = false) {
+      const target = allowDecimal ? String(value) : formatNumber(value);
+      el.value = "";
+      const chars = [...target];
+      const step = Math.min(50, Math.max(12, Math.floor(500 / Math.max(chars.length, 1))));
+      chars.forEach((char, i) => {
+        setTimeout(() => {
+          el.value += char;
+          if (i === chars.length - 1) {
+            if (allowDecimal) els.conversionRange.value = parseNumeric(el.value);
+            updateRangeProgress();
+            calculate();
+          }
+        }, i * step);
+      });
+    }
+
+    function renderNiches(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const names = Object.keys(NICHES).filter(name => name.toLowerCase().includes(q));
+      els.nicheDropdown.innerHTML = names.map(name => {
+        const n = NICHES[name];
+        return `<button type="button" class="niche-option" data-niche="${name}">
+          <span>${name}</span><small>${formatNumber(n.clientBase)} чел. · ${formatNumber(n.avgCheck)} ₽ · ${n.conversion}%</small>
+        </button>`;
+      }).join("") || `<div class="niche-option"><span>Ничего не найдено</span></div>`;
+    }
+
+    function openDropdown() {
+      renderNiches(els.nicheSearch.value);
+      els.nicheDropdown.classList.add("open");
+    }
+
+    function closeDropdown() {
+      els.nicheDropdown.classList.remove("open");
+    }
+
+    function applyNiche(name) {
+      const niche = NICHES[name];
+      if (!niche) return;
+      els.nicheSearch.value = name;
+      closeDropdown();
+
+      if (!state.manual.clientBase) typeValue(els.clientBase, niche.clientBase, false);
+      if (!state.manual.avgCheck) typeValue(els.avgCheck, niche.avgCheck, false);
+      if (!state.manual.conversion) typeValue(els.conversion, niche.conversion, true);
+    }
+
+    function renderChips() {
+      els.chipGroups.innerHTML = Object.entries(INFO_GROUPS).map(([category, chips]) => `
+        <div class="chip-group">
+          <div class="chip-category">${category}</div>
+          <div class="chip-list">
+            ${chips.map(chip => `<button type="button" class="chip" data-chip="${chip}">${chip}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateSelectedCount() {
+      const count = state.selectedChips.size;
+      const word = plural(count, "инфоповод", "инфоповода", "инфоповодов");
+      els.selectedCount.textContent = `Выбрано: ${count} ${word}`;
+      els.selectedCount.classList.remove("bump");
+      void els.selectedCount.offsetWidth;
+      els.selectedCount.classList.add("bump");
+    }
+
+    function plural(n, one, two, five) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return one;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return two;
+      return five;
+    }
+
+    function renderTariffs() {
+      els.tariffGrid.innerHTML = TARIFFS.map((tariff, index) => `
+        <article class="tariff-card ${tariff.months === state.selectedTariff.months ? "selected" : ""}" data-tariff-index="${index}" tabindex="0" role="button">
+          <div class="checkmark">✓</div>
+          ${tariff.best ? `<div class="best-badge">Выгоднее всего</div>` : `<div style="height:34px"></div>`}
+          <div class="tariff-period">${tariff.period}</div>
+          <div class="tariff-price">${money(tariff.monthly)}/мес</div>
+          <div class="tariff-total">Итого к оплате: ${money(tariff.total)}</div>
+          ${tariff.discount ? `<div class="discount-badge">${tariff.discount}</div>` : ""}
+        </article>
+      `).join("");
+    }
+
+    function updateRangeProgress() {
+      const min = Number(els.conversionRange.min);
+      const max = Number(els.conversionRange.max);
+      const val = Number(els.conversionRange.value);
+      const progress = ((val - min) / (max - min)) * 100;
+      els.conversionRange.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, progress))}%`);
+    }
+
+    function getValues() {
+      const clientBase = parseNumeric(els.clientBase.value);
+      const avgCheck = parseNumeric(els.avgCheck.value);
+      const conversion = parseNumeric(els.conversion.value);
+      const extraDiscount = Math.min(100, Math.max(0, parseNumeric(els.extraDiscount.value)));
+      const infoCount = state.selectedChips.size;
+      const tariffCost = state.selectedTariff.total;
+      const costWithDiscount = tariffCost * (1 - extraDiscount / 100);
+      const yearRevenue = clientBase * (conversion / 100) * infoCount * avgCheck;
+      const netProfit = yearRevenue - costWithDiscount;
+      const roi = costWithDiscount > 0 ? (netProfit / costWithDiscount) * 100 : 0;
+      const monthlyRevenue = yearRevenue / 12;
+      const payback = monthlyRevenue > 0 ? costWithDiscount / monthlyRevenue : Infinity;
+      return { clientBase, avgCheck, conversion, extraDiscount, infoCount, tariffCost, costWithDiscount, yearRevenue, netProfit, roi, monthlyRevenue, payback };
+    }
+
+    function calculate() {
+      const v = getValues();
+      const hasInputs = v.clientBase > 0 || v.avgCheck > 0 || v.conversion > 0 || v.infoCount > 0;
+      if (hasInputs) els.resultsSection.classList.add("visible");
+
+      animateCounter(els.yearRevenue, state.previous.yearRevenue, v.yearRevenue, money);
+      animateCounter(els.appCost, state.previous.appCost, v.costWithDiscount, money);
+      animateCounter(els.netProfit, state.previous.netProfit, v.netProfit, money);
+      animateCounter(els.roi, state.previous.roi, v.roi, percent);
+
+      pulse(els.yearRevenue);
+
+      const negative = v.netProfit < 0;
+      els.yearRevenue.classList.toggle("negative", negative);
+      els.netProfit.classList.toggle("negative", negative);
+      els.netProfit.classList.toggle("success", !negative);
+      els.roi.classList.toggle("negative", negative);
+      els.roi.classList.toggle("success", !negative);
+      els.negativeHint.classList.toggle("show", negative);
+
+      let paybackText = "—";
+      let progress = 0;
+      if (Number.isFinite(v.payback)) {
+        if (v.payback < 1) paybackText = "менее 1 месяца";
+        else paybackText = `${formatNumber(v.payback, 1)} ${plural(Math.round(v.payback), "месяц", "месяца", "месяцев")}`;
+        progress = Math.max(0, Math.min(100, (v.payback / 12) * 100));
+      }
+      els.paybackText.textContent = paybackText;
+      els.paybackCaption.textContent = Number.isFinite(v.payback) ? `${formatNumber(Math.min(12, Math.max(1, v.payback)), 1)} из 12 месяцев` : "0 из 12 месяцев";
+      els.progressFill.style.width = `${progress}%`;
+
+      els.formulaBody.innerHTML = `
+        ${formatNumber(v.clientBase)} клиентов × ${formatNumber(v.infoCount)} инфоповодов × ${formatNumber(v.conversion, 1)}% конверсия × ${money(v.avgCheck).replace(" ₽", " ₽ чек")}<br>
+        = ${money(v.yearRevenue)} дополнительного дохода в год
+      `;
+      els.howConversion.textContent = `${formatNumber(v.conversion, 1)}%`;
+
+      state.previous = {
+        yearRevenue: v.yearRevenue,
+        appCost: v.costWithDiscount,
+        netProfit: v.netProfit,
+        roi: v.roi
+      };
+    }
+
+    function bindEvents() {
+      els.nicheSearch.addEventListener("focus", openDropdown);
+      els.nicheSearch.addEventListener("input", () => {
+        openDropdown();
+        renderNiches(els.nicheSearch.value);
+      });
+      els.nicheDropdown.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-niche]");
+        if (btn) applyNiche(btn.dataset.niche);
+      });
+      document.addEventListener("click", (e) => {
+        if (!els.nicheShell.contains(e.target)) closeDropdown();
+      });
+
+      [els.clientBase, els.avgCheck, els.conversion, els.extraDiscount].forEach(input => {
+        input.addEventListener("input", () => {
+          if (input === els.clientBase) state.manual.clientBase = true;
+          if (input === els.avgCheck) state.manual.avgCheck = true;
+          if (input === els.conversion) {
+            state.manual.conversion = true;
+            const val = Math.max(0.5, Math.min(15, parseNumeric(input.value) || 0.5));
+            els.conversionRange.value = val;
+            updateRangeProgress();
+          }
+          formatInput(input, input === els.conversion);
+          calculate();
+        });
+      });
+
+      els.conversionRange.addEventListener("input", () => {
+        state.manual.conversion = true;
+        setInputValue(els.conversion, els.conversionRange.value, true);
+        updateRangeProgress();
+        calculate();
+      });
+
+      els.chipGroups.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip");
+        if (!btn) return;
+        const chip = btn.dataset.chip;
+        if (state.selectedChips.has(chip)) {
+          state.selectedChips.delete(chip);
+          btn.classList.remove("active");
+        } else {
+          state.selectedChips.add(chip);
+          btn.classList.add("active");
+        }
+        updateSelectedCount();
+        calculate();
+      });
+
+      els.selectAll.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(btn => {
+          state.selectedChips.add(btn.dataset.chip);
+          btn.classList.add("active");
+        });
+        updateSelectedCount();
+        calculate();
+      });
+
+      els.resetChips.addEventListener("click", () => {
+        state.selectedChips.clear();
+        document.querySelectorAll(".chip").forEach(btn => btn.classList.remove("active"));
+        updateSelectedCount();
+        calculate();
+      });
+
+      els.tariffGrid.addEventListener("click", (e) => {
+        const card = e.target.closest(".tariff-card");
+        if (!card) return;
+        state.selectedTariff = TARIFFS[Number(card.dataset.tariffIndex)];
+        renderTariffs();
+        calculate();
+      });
+
+      els.tariffGrid.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const card = e.target.closest(".tariff-card");
+        if (!card) return;
+        e.preventDefault();
+        state.selectedTariff = TARIFFS[Number(card.dataset.tariffIndex)];
+        renderTariffs();
+        calculate();
+      });
+    }
+
+    function initDefaults() {
+      renderNiches();
+      renderChips();
+      renderTariffs();
+      updateRangeProgress();
+
+      ["Скидка дня / недели", "Скидка на день рождения", "«Мы скучаем» (30/60/90 дней)", "Напоминание о записи", "Новый продукт / услуга", "Чёрная пятница", "Начисление бонусов", "Подарок за N визитов", "Погодный инфоповод", "Начало сезона", "Полезный совет", "Анонс мероприятия"].forEach(chip => state.selectedChips.add(chip));
+      document.querySelectorAll(".chip").forEach(btn => {
+        if (state.selectedChips.has(btn.dataset.chip)) btn.classList.add("active");
+      });
+      updateSelectedCount();
+
+      applyNiche("Ресторан");
+      setTimeout(calculate, 650);
+    }
+
+    bindEvents();
+    initDefaults();
+  </script>
+</body>
+</html>
